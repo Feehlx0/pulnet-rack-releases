@@ -4,6 +4,13 @@ Programa da **PULNET Tecnologia** para documentar a infraestrutura de rede de um
 
 Ele é instalado num computador ou servidor do cliente e fica disponível pelo navegador para qualquer máquina da rede local, sem instalar nada nas outras máquinas.
 
+A partir da versão 0.9.2, cada servidor pode também ser **vinculado ao painel central da PULNET**, onde a equipe vê todos os clientes num lugar só. Veja [Painel central da PULNET](#painel-central-da-pulnet).
+
+| Arquivo da release | Para quê |
+|---|---|
+| `PULNET-Rack-Monitor-Setup-<versão>.exe` | **Agente**: instalar no servidor de cada cliente |
+| `PULNET-Central-Setup-<versão>.exe` | **Painel central**: instalar só no servidor da PULNET |
+
 ---
 
 ## O que você precisa
@@ -40,7 +47,7 @@ Numa instalação nova, a página abre com um rack vazio.
 
 1. Clique em **Editar** e digite a senha de edição.
 2. **Cliente e rack:** com nada selecionado, o painel da direita mostra **Dados do rack**. Preencha o nome do cliente, o nome do rack, o local e o tamanho (U).
-3. **Equipamentos:** clique em **Adicionar equipamento**. No campo **Modelo do catálogo**, digite parte do nome (ex.: `ccr`, `usw`, `poweredge`) e escolha da lista: tipo, altura e portas vêm preenchidos. Para um modelo que não está no catálogo, cadastre uma vez e use **Salvar como modelo**.
+3. **Equipamentos:** clique em **Adicionar equipamento**. No campo **Modelo do catálogo**, digite parte do nome (ex.: `ccr`, `usw`, `poweredge`) e escolha da lista: tipo, altura e portas vêm preenchidos. Para um modelo que não está no catálogo, cadastre uma vez e use **Salvar como modelo**. A busca mostra todos os modelos, e cada um indica onde pode ir. Se o escolhido não couber no local selecionado (ex.: um firewall de mesa com "No rack"), o app avisa e você escolhe o local no campo de cima; o modelo continua preenchido. Em uma bandeja, cada equipamento novo entra no primeiro espaço livre. No painel do equipamento, **Posição lateral** e **Frente / fundo** ajustam a posição, e **Encaixar no espaço livre** reposiciona. Equipamentos sobrepostos aparecem como "sobreposto" na lista de unidades.
 4. **Mais racks:** use **+ Novo rack** na barra de racks.
 5. **Fora do rack:** câmeras, access points e estações também podem ser cadastrados e ligados ao rack.
 6. **Cabos de rede:** abra um equipamento e clique numa porta para escolher o destino. Também dá para fazer pela aba **Conexões**.
@@ -86,6 +93,63 @@ Ao clicar, o programa baixa a versão nova, confere a assinatura digital da PULN
 
 Sem internet no servidor, baixe o instalador novo pelo link acima e execute-o por cima. Deixe as senhas em branco para manter as atuais.
 
+## Painel central da PULNET
+
+O painel central junta todos os clientes numa tela só. Para cada cliente, ele mostra:
+
+- se o servidor do cliente está conectado;
+- quantos equipamentos estão online e quem está fora do ar;
+- o rack 3D, a topologia e o monitoramento ao vivo.
+
+Nesta versão a central é **só de visualização**: para alterar um rack, edite no servidor do cliente. A central recebe a mudança em cerca de 10 segundos.
+
+**Como o servidor do cliente se liga à central:**
+
+- **Quem abre a conexão é o servidor do cliente**, por HTTPS de saída (porta 443). No cliente não é preciso abrir porta nenhuma.
+- **O que ele manda:** o estado do monitoramento e, quando a documentação muda, a documentação.
+- **O que a central não consegue:** executar nada no servidor do cliente.
+- **Sem internet:** se a internet do cliente ou da PULNET cair, o servidor do cliente continua funcionando normalmente. Quando a conexão volta, ele se reconecta sozinho.
+
+### Vincular um cliente (uma vez só)
+
+1. No painel central, um administrador (ou um técnico N3) clica em **+ Novo cliente** e recebe um **código de vínculo**. O código vale 24 horas e só pode ser usado uma vez.
+2. No servidor do cliente, com o programa **0.9.2 ou mais novo**, abra o PowerShell **como administrador** e rode:
+
+   ```powershell
+   & "C:\Program Files\PULNET Rack Monitor\pulnet-rack.exe" vincular -central https://painel.pulnet.com.br CODIGO
+   ```
+
+3. Em alguns segundos o cliente aparece como conectado no painel.
+
+Depois disso, o código não é mais usado: o servidor recebe um certificado próprio, que vale **10 anos**, e continua ligado mesmo depois de reinícios e atualizações. Só é preciso vincular de novo se o servidor do cliente for trocado ou formatado, ou se alguém desvincular. Para desligar do lado do cliente, rode `pulnet-rack.exe desvincular`.
+
+### Instalar o painel (só no servidor da PULNET)
+
+1. Baixe o `PULNET-Central-Setup-<versão>.exe` da mesma release do programa e execute.
+2. Escolha **Servidor da PULNET** e informe:
+   - o domínio (`painel.pulnet.com.br`);
+   - a porta (`443`);
+   - as redes da LAN e da VPN, que são as únicas que veem o painel;
+   - o primeiro administrador.
+3. Abra `https://painel.pulnet.com.br` pela LAN ou pela VPN. No primeiro acesso, configure a verificação em duas etapas (2FA) no Google ou Microsoft Authenticator.
+
+Para **testar numa máquina qualquer**, escolha **Teste nesta máquina** e abra `https://localhost`. O navegador vai avisar que o certificado não é confiável; nesse modo é normal: clique em **Avançado → Continuar**. O comando de vínculo mostrado pelo painel já inclui o certificado de teste.
+
+### Usuários e níveis
+
+Cada pessoa da equipe entra com **o seu usuário, a sua senha e o 2FA**. Os administradores cadastram as pessoas na aba **Usuários**. Quem é cadastrado recebe uma **senha provisória** e escolhe a própria senha no primeiro acesso.
+
+| Nível | O que pode fazer |
+|---|---|
+| **N1 · Visualização** | Ver os racks e o monitoramento dos clientes liberados para ele |
+| **N2 · Edição e alertas** | Tudo do N1, mais editar os racks e configurar o monitoramento e os alertas¹ |
+| **N3 · Gestão de clientes** | Tudo do N2, mais restaurar backups¹, cadastrar clientes, gerar código de vínculo, desvincular e atualizar agentes¹ |
+| **Administrador** | Vê todos os clientes, faz tudo do N3, remove clientes e gerencia os usuários |
+
+Nos níveis N1, N2 e N3, você escolhe se a pessoa vê **todos os clientes** ou **só alguns**.
+
+¹ Chegam nas próximas versões; o nível já define quem vai poder fazer.
+
 ## Onde ficam os dados
 
 Tudo fica em `C:\ProgramData\PULNET Rack Monitor\` (documentação, backups, configuração e logs). Nem a atualização nem a desinstalação apagam essa pasta.
@@ -102,6 +166,10 @@ Se a máquina já teve o programa, a instalação aproveita os dados que estiver
 | O e-mail de teste não chega | Leia a mensagem de erro na própria tela de alertas e confira a pasta de spam. No Microsoft 365, o "SMTP autenticado" precisa estar liberado para a caixa; no Gmail, use senha de app. |
 | Esqueci a senha de edição | No servidor, abra o PowerShell como administrador em `C:\Program Files\PULNET Rack Monitor\` e rode `.\pulnet-rack.exe definir-senha`. |
 | A porta 8080 já está em uso | Rode o instalador de novo e escolha outra porta. |
+| `vincular` diz "código de vínculo inválido ou vencido" | O código vale 24 horas e só serve uma vez, e gerar outro invalida o anterior. Gere um novo no painel e use o último. |
+| `vincular` diz que não é reconhecido | O programa está numa versão anterior à 0.9.2. Atualize antes de vincular. |
+| No painel, o cliente aparece "Agente sem contato" | O servidor do cliente está desligado, sem internet ou com a saída HTTPS (443) bloqueada. Veja `logs\pulnet-rack.log` no servidor do cliente: as linhas que começam com "central:" dizem o motivo. |
+| O painel central não abre | Ele só abre pela LAN ou pela VPN da PULNET; de fora, conecte a VPN antes. |
 
 ## Desinstalar
 
