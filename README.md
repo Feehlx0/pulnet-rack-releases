@@ -84,7 +84,7 @@ Em **Arquivo → Alertas por e-mail…** (pede a senha de edição), configure u
 
 O e-mail sai quando um equipamento monitorado fica fora do ar além do tempo configurado (padrão: 5 minutos), para uma reinicialização rápida não gerar alarme. Várias quedas próximas vão num e-mail só, e outro e-mail avisa quando o equipamento volta. Para um equipamento que pode desligar sem problema, desmarque **Enviar alerta por e-mail quando cair** na seção **Monitoramento** dele.
 
-Nos equipamentos monitorados por SNMP, o e-mail também avisa quando uma **interface importante** fica com problema pelo mesmo tempo e quando o equipamento **reinicia** (dá para desligar o aviso de reinício na mesma tela).
+Nos equipamentos monitorados por SNMP, o e-mail também avisa quando uma **interface importante** fica com problema pelo mesmo tempo e quando o equipamento **reinicia** (dá para desligar o aviso de reinício na mesma tela, para todos, ou só em um equipamento: desmarque **Enviar e-mail quando reiniciar** na seção Monitoramento dele, útil em switches que avisam reinício sem ter reiniciado).
 
 **Limites (0.9.9+):** na mesma tela, a seção **Limites** define quando um equipamento fica **com alerta** mesmo respondendo: disco ≥ 90%, temperatura ≥ 75 °C, CPU ≥ 90%, memória ≥ 95%, interface importante usando ≥ 90% da velocidade e latência ≥ 200 ms. CPU, memória, uso de interface e latência só contam depois de ficarem acima pelo **tempo acima** (padrão 15 min); disco e temperatura contam na hora. **0** desliga um limite. Um equipamento pode ter os seus em **Editar → Monitoramento → Limites deste equipamento** (vazio usa o geral; 0 desliga só nele). Passou do limite: bolinha laranja no rack, na central e na TV, a linha **Acima do limite** no painel do equipamento e, com os alertas ligados, e-mail (e outro quando volta ao normal).
 
@@ -93,6 +93,24 @@ Com SNMP, o painel do equipamento também mostra **CPU, memória, discos e tempe
 O servidor guarda um **histórico** do monitoramento: um ponto por minuto por 30 dias e médias por hora por 13 meses (em `historico\`, poucos MB por mês). Ele aparece no **Dashboard** da central (gráficos e relatório mensal de disponibilidade). O tráfego guardado é o das **interfaces importantes**: marque a WAN e os uplinks para ter os gráficos deles. O relatório mensal sai em A4 no **papel timbrado da PULNET** (Imprimir / salvar PDF), pronto para enviar ao cliente.
 
 A senha do e-mail fica guardada no servidor, criptografada pelo Windows, e nunca aparece de volta na tela.
+
+### Servidores Windows (0.9.11+)
+
+Para servidores Windows do cliente (AD, SQL, arquivos, sistema), escolha o teste **Windows (WMI)** em **Editar → Monitoramento**. O agente lê pelo WMI, sem instalar nada no servidor:
+
+- **CPU, memória e discos**: entram nos **limites** (ex.: disco ≥ 90%), no histórico e no Dashboard, como no SNMP;
+- **tempo ligado e reinícios**;
+- **serviços importantes**: clique em **Testar agora**, busque e marque os serviços que não podem parar (SQL Server, backup, sistema do cliente). Se um deles parar, o servidor fica **com alerta** e, com os alertas ligados, a equipe recebe um e-mail ("serviço … parou").
+
+**Credencial:** o próprio servidor onde o agente está instalado não precisa de nada. Para os outros, crie em **Arquivo → Credenciais SNMP e Windows…** um perfil do tipo **Windows** com um usuário do domínio (`DOMINIO\\usuario`) e a senha, e escolha-o no equipamento. A senha fica criptografada no servidor do agente e nunca volta para a página.
+
+**No servidor monitorado:**
+
+1. **Firewall:** libere a regra **Instrumentação de Gerenciamento do Windows (WMI-In)** para o IP do servidor do agente (no domínio, dá para ligar por GPO).
+2. **Permissão:** o mais simples é colocar o usuário de monitoramento no grupo **Administradores** do servidor. Para um usuário só de leitura: adicione-o aos grupos **Usuários do Monitor de Desempenho** e **Usuários COM Distribuídos** e, em `wmimgmt.msc` → Propriedades → Segurança → `Root\\CIMV2`, dê **Habilitar conta** e **Habilitação remota**. Se o teste ler CPU e discos mas não listar serviços, falta permissão de leitura dos serviços (use o grupo Administradores).
+
+Mensagens comuns no teste: "servidor RPC indisponível" (desligado, nome não resolve ou firewall), "acesso negado" (permissão), "usuário ou senha recusados".
+
 
 ## Atualizações
 
@@ -171,6 +189,10 @@ Cada pessoa da equipe entra com **o seu usuário, a sua senha e o 2FA**. Os admi
 Nos níveis Dashboard, N1, N2 e N3, você escolhe se a pessoa vê **todos os clientes** ou **só alguns**. Uma conta Dashboard sem nenhum cliente marcado não vê nenhum: "todos os clientes" precisa ser escolhido de propósito.
 
 Tudo isso pela central exige o agente do cliente conectado e na versão 0.9.3 ou mais nova; o que é gravado vai para o servidor do cliente, que continua sendo a cópia oficial.
+
+### Relatório mensal por e-mail (0.9.11+)
+
+Na aba **Relatório mensal** do painel (só administradores), a central envia sozinha, todo mês, o relatório de disponibilidade do mês anterior para cada cliente marcado, no papel timbrado da PULNET (HTML no corpo do e-mail). Configure o dia e a hora, o SMTP e o remetente da PULNET, a cópia para a PULNET e os destinatários de cada cliente. **Enviar teste…** manda o relatório de qualquer mês para o e-mail que você escolher. Os agentes precisam estar na 0.9.8 ou mais nova.
 
 ### Tela de TV
 
