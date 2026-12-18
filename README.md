@@ -90,7 +90,7 @@ Nos equipamentos monitorados por SNMP, o e-mail também avisa quando uma **inter
 
 Com SNMP, o painel do equipamento também mostra **CPU, memória, discos e temperatura** (quando o equipamento informa) e o **tráfego** de cada interface. Em **Editar → Monitoramento**, a seção **Portas e interfaces** liga cada porta documentada à interface do equipamento (o programa acerta sozinho na maioria dos switches; corrija o que ficar errado). Ligadas, as portas do switch acendem no rack 3D e o cabo de uma porta que perdeu o link fica **vermelho** no 3D e na topologia.
 
-O servidor guarda um **histórico** do monitoramento: um ponto por minuto por 30 dias e médias por hora por 13 meses (em `historico\`, poucos MB por mês). Ele aparece no **Dashboard** da central (gráficos e relatório mensal de disponibilidade). O tráfego guardado é o das **interfaces importantes**: marque a WAN e os uplinks para ter os gráficos deles.
+O servidor guarda um **histórico** do monitoramento: um ponto por minuto por 30 dias e médias por hora por 13 meses (em `historico\`, poucos MB por mês). Ele aparece no **Dashboard** da central (gráficos e relatório mensal de disponibilidade). O tráfego guardado é o das **interfaces importantes**: marque a WAN e os uplinks para ter os gráficos deles. O relatório mensal sai em A4 no **papel timbrado da PULNET** (Imprimir / salvar PDF), pronto para enviar ao cliente.
 
 A senha do e-mail fica guardada no servidor, criptografada pelo Windows, e nunca aparece de volta na tela.
 
@@ -219,6 +219,8 @@ Se a máquina já teve o programa, a instalação aproveita os dados que estiver
 | O selo mostra "Servidor sem resposta" | O serviço parou ou o servidor saiu da rede. Veja `C:\ProgramData\PULNET Rack Monitor\logs\pulnet-rack.log`. |
 | Equipamento sempre fora do ar, mas funcionando | Ele provavelmente não responde a ping. Troque o teste para **Porta TCP**. |
 | Teste SNMP com "sem resposta SNMP" | Confira se o SNMP está ativo no equipamento, a community (com community errada ele não responde) e se a porta UDP 161 está liberada para o servidor do agente. Use **Testar agora** na seção Monitoramento. |
+| SNMPv3 com "sem resposta", mas tudo parece certo | Alguns equipamentos não respondem a v3 mesmo com ele ligado (ex.: APs Omada). Teste um perfil **v2c**. |
+| Controladora Omada (OC200/OC300) não responde a SNMP | Ela não tem SNMP: o SNMP do site da Omada vale para os switches, APs e gateway adotados. Monitore a controladora por **Porta TCP 443**. |
 | O e-mail de teste não chega | Leia a mensagem de erro na própria tela de alertas e confira a pasta de spam. No Microsoft 365, o "SMTP autenticado" precisa estar liberado para a caixa; no Gmail, use senha de app. |
 | Esqueci a senha de edição | No servidor, abra o PowerShell como administrador em `C:\Program Files\PULNET Rack Monitor\` e rode `.\pulnet-rack.exe definir-senha`. |
 | A porta 8080 já está em uso | Rode o instalador de novo e escolha outra porta. |
