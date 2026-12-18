@@ -54,7 +54,7 @@ Numa instalação nova, a página abre com um rack vazio.
 6. **Cabos de rede:** abra um equipamento e clique numa porta para escolher o destino. Também dá para fazer pela aba **Conexões**.
 7. **Energia:** abra a régua ou o nobreak e clique na tomada para escolher o equipamento.
 8. **Rede:** na aba **Rede**, cadastre as faixas de IP, os links de internet, o DNS e o domínio.
-9. **Monitoramento:** preencha o **IP** do equipamento. Se ele não responder a ping, escolha **Porta TCP** na seção **Monitoramento** (ex.: 3389 para Windows, 443 para a página do modem). Em firewalls, switches gerenciáveis e nobreaks com placa de rede, escolha **SNMP** para ver também os reinícios e o status de cada interface: cadastre antes a community ou o usuário v3 em **Arquivo → Credenciais SNMP…** (passo a passo no `INSTALACAO.md`).
+9. **Monitoramento:** preencha o **IP** do equipamento. Se ele não responder a ping, escolha **Porta TCP** na seção **Monitoramento** (ex.: 3389 para Windows, 443 para a página do modem). Em firewalls, switches gerenciáveis e nobreaks com placa de rede, escolha **SNMP** para ver também os reinícios e o status de cada interface: cadastre antes a community ou o usuário v3 em **Arquivo → Credenciais SNMP…** (passo a passo no `INSTALACAO.md`). Depois do primeiro teste, marque em **Interfaces importantes** as que não podem cair (WAN, uplink, link entre switches): se uma delas cair, o equipamento fica **com alerta** (bolinha laranja), aqui, na central e na TV.
 10. Clique em **Salvar**. Cada salvamento pede uma descrição e guarda um backup da versão anterior.
 
 ## O que dá para fazer
@@ -83,6 +83,12 @@ Em **Arquivo → Alertas por e-mail…** (pede a senha de edição), configure u
 - **Gmail:** `smtp.gmail.com`, porta 587, STARTTLS, com uma **senha de app** (não a senha normal da conta).
 
 O e-mail sai quando um equipamento monitorado fica fora do ar além do tempo configurado (padrão: 5 minutos), para uma reinicialização rápida não gerar alarme. Várias quedas próximas vão num e-mail só, e outro e-mail avisa quando o equipamento volta. Para um equipamento que pode desligar sem problema, desmarque **Enviar alerta por e-mail quando cair** na seção **Monitoramento** dele.
+
+Nos equipamentos monitorados por SNMP, o e-mail também avisa quando uma **interface importante** fica com problema pelo mesmo tempo e quando o equipamento **reinicia** (dá para desligar o aviso de reinício na mesma tela).
+
+Com SNMP, o painel do equipamento também mostra **CPU, memória, discos e temperatura** (quando o equipamento informa) e o **tráfego** de cada interface. Em **Editar → Monitoramento**, a seção **Portas e interfaces** liga cada porta documentada à interface do equipamento (o programa acerta sozinho na maioria dos switches; corrija o que ficar errado). Ligadas, as portas do switch acendem no rack 3D e o cabo de uma porta que perdeu o link fica **vermelho** no 3D e na topologia.
+
+O servidor guarda um **histórico** do monitoramento: um ponto por minuto por 30 dias e médias por hora por 13 meses (em `historico\`, poucos MB por mês). Ele aparece no **Dashboard** da central (gráficos e relatório mensal de disponibilidade). O tráfego guardado é o das **interfaces importantes**: marque a WAN e os uplinks para ter os gráficos deles.
 
 A senha do e-mail fica guardada no servidor, criptografada pelo Windows, e nunca aparece de volta na tela.
 
