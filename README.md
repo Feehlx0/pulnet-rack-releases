@@ -4,12 +4,13 @@ Programa da **PULNET Tecnologia** para documentar a infraestrutura de rede de um
 
 Ele é instalado num computador ou servidor do cliente e fica disponível pelo navegador para qualquer máquina da rede local, sem instalar nada nas outras máquinas.
 
-A partir da versão 0.9.2, cada servidor pode também ser **vinculado ao painel central da PULNET**, onde a equipe vê todos os clientes num lugar só. Veja [Painel central da PULNET](#painel-central-da-pulnet).
+A partir da versão 0.9.2, cada servidor pode também ser **vinculado ao painel central da PULNET**, onde a equipe vê todos os clientes num lugar só, com uma [tela para TV](#tela-de-tv). Veja [Painel central da PULNET](#painel-central-da-pulnet).
 
 | Arquivo da release | Para quê |
 |---|---|
 | `PULNET-Rack-Monitor-Setup-<versão>.exe` | **Agente**: instalar no servidor de cada cliente |
 | `PULNET-Central-Setup-<versão>.exe` | **Painel central**: instalar só no servidor da PULNET |
+| `atualizacao.json` e `atualizacao-central.json` | Usados pela atualização automática (agente e painel); não é preciso baixar |
 
 ---
 
@@ -53,14 +54,14 @@ Numa instalação nova, a página abre com um rack vazio.
 6. **Cabos de rede:** abra um equipamento e clique numa porta para escolher o destino. Também dá para fazer pela aba **Conexões**.
 7. **Energia:** abra a régua ou o nobreak e clique na tomada para escolher o equipamento.
 8. **Rede:** na aba **Rede**, cadastre as faixas de IP, os links de internet, o DNS e o domínio.
-9. **Monitoramento:** preencha o **IP** do equipamento. Se ele não responder a ping, escolha **Porta TCP** na seção **Monitoramento** (ex.: 3389 para Windows, 443 para a página do modem).
+9. **Monitoramento:** preencha o **IP** do equipamento. Se ele não responder a ping, escolha **Porta TCP** na seção **Monitoramento** (ex.: 3389 para Windows, 443 para a página do modem). Em firewalls, switches gerenciáveis e nobreaks com placa de rede, escolha **SNMP** para ver também os reinícios e o status de cada interface: cadastre antes a community ou o usuário v3 em **Arquivo → Credenciais SNMP…** (passo a passo no `INSTALACAO.md`).
 10. Clique em **Salvar**. Cada salvamento pede uma descrição e guarda um backup da versão anterior.
 
 ## O que dá para fazer
 
 | Onde | O quê |
 |---|---|
-| **Rack 3D** | Gire, aproxime e veja de frente, 3/4, lateral, topo e fundo. Ligue e desligue porta, cabos de rede, cabos de energia, painéis e etiquetas. Os LEDs mostram quem está online. |
+| **Rack 3D** | Gire, aproxime e veja de frente, 3/4, lateral, topo e fundo. Ligue e desligue porta, cabos de rede, cabos de energia, painéis e etiquetas. Os LEDs mostram o estado de cada equipamento: verde online, **amarelo quando responde devagar** (mais de 150 ms) e vermelho piscando quando está fora do ar. |
 | **Topologia** | Árvore da rede, do link de internet até cada equipamento. |
 | **Conexões** | Tabela de todos os cabos, por rack ou de todos os racks. |
 | **Rede** | Faixas de IP, links de internet, DNS e domínio. |
@@ -101,13 +102,15 @@ O painel central junta todos os clientes numa tela só. Para cada cliente, ele m
 - quantos equipamentos estão online e quem está fora do ar;
 - o rack 3D, a topologia e o monitoramento ao vivo.
 
-Nesta versão a central é **só de visualização**: para alterar um rack, edite no servidor do cliente. A central recebe a mudança em cerca de 10 segundos.
+Pela central, conforme o nível de cada pessoa, também dá para **editar o rack**, configurar o monitoramento e os alertas por e-mail, ver e restaurar backups e atualizar o programa do cliente. Tudo isso é gravado no servidor do cliente, que continua sendo a cópia oficial. Uma alteração feita direto no servidor do cliente chega à central em cerca de 10 segundos.
+
+Há também uma **tela para TV** (modo kiosk), que passa os racks dos clientes sozinha. Veja [Tela de TV](#tela-de-tv).
 
 **Como o servidor do cliente se liga à central:**
 
 - **Quem abre a conexão é o servidor do cliente**, por HTTPS de saída (porta 443). No cliente não é preciso abrir porta nenhuma.
 - **O que ele manda:** o estado do monitoramento e, quando a documentação muda, a documentação.
-- **O que a central não consegue:** executar nada no servidor do cliente.
+- **O que a central não consegue:** executar qualquer coisa no servidor do cliente. Ele só atende uma lista fixa de pedidos (salvar a documentação, backups, alertas e atualização) e só instala atualizações assinadas pela PULNET.
 - **Sem internet:** se a internet do cliente ou da PULNET cair, o servidor do cliente continua funcionando normalmente. Quando a conexão volta, ele se reconecta sozinho.
 
 ### Vincular um cliente (uma vez só)
@@ -135,20 +138,64 @@ Depois disso, o código não é mais usado: o servidor recebe um certificado pr�
 
 Para **testar numa máquina qualquer**, escolha **Teste nesta máquina** e abra `https://localhost`. O navegador vai avisar que o certificado não é confiável; nesse modo é normal: clique em **Avançado → Continuar**. O comando de vínculo mostrado pelo painel já inclui o certificado de teste.
 
+### Atualizar o painel
+
+A partir da **0.9.6**, o painel se atualiza sozinho, pelo próprio painel. Quem está na 0.9.5 ou anterior precisa instalar a 0.9.6 por cima uma vez, à mão; as configurações e as contas são mantidas.
+
+- O painel procura versões novas uma vez por dia. Quando há uma, os **administradores** veem uma faixa no topo com **Ver o que mudou e atualizar**. Para verificar na hora, use **Procurar atualização**, no rodapé.
+- Ao confirmar, o painel baixa a versão nova, confere a assinatura digital da PULNET e se instala sozinho. Em cerca de 1 minuto ele volta na versão nova. Configuração, contas e clientes são mantidos, ninguém precisa entrar de novo e as TVs continuam passando.
+- A versão anterior fica guardada no servidor (`pulnet-central-anterior.exe`), caso seja preciso voltar. O passo a passo está no `CENTRAL.md`, na pasta do programa.
+
+As sessões ficam gravadas no servidor: reiniciar o painel (atualização, reinício do Windows, queda de energia) não desloga ninguém. Cada login continua valendo 12 horas.
+
 ### Usuários e níveis
 
 Cada pessoa da equipe entra com **o seu usuário, a sua senha e o 2FA**. Os administradores cadastram as pessoas na aba **Usuários**. Quem é cadastrado recebe uma **senha provisória** e escolhe a própria senha no primeiro acesso.
 
 | Nível | O que pode fazer |
 |---|---|
+| **Dashboard** | Só a **tela de TV** dos clientes escolhidos, sem o painel e sem alterar nada. Serve para a TV da PULNET ou para entregar a um cliente o dashboard só dele |
 | **N1 · Visualização** | Ver os racks e o monitoramento dos clientes liberados para ele |
-| **N2 · Edição e alertas** | Tudo do N1, mais editar os racks e configurar o monitoramento e os alertas¹ |
-| **N3 · Gestão de clientes** | Tudo do N2, mais restaurar backups¹, cadastrar clientes, gerar código de vínculo, desvincular e atualizar agentes¹ |
+| **N2 · Edição e alertas** | Tudo do N1, mais editar os racks pela central (com o agente do cliente conectado, 0.9.3 ou mais novo) e configurar o monitoramento e os alertas por e-mail |
+| **N3 · Gestão de clientes** | Tudo do N2, mais ver e restaurar backups, cadastrar clientes, gerar código de vínculo, desvincular e atualizar agentes pela central |
 | **Administrador** | Vê todos os clientes, faz tudo do N3, remove clientes e gerencia os usuários |
 
-Nos níveis N1, N2 e N3, você escolhe se a pessoa vê **todos os clientes** ou **só alguns**.
+Nos níveis Dashboard, N1, N2 e N3, você escolhe se a pessoa vê **todos os clientes** ou **só alguns**. Uma conta Dashboard sem nenhum cliente marcado não vê nenhum: "todos os clientes" precisa ser escolhido de propósito.
 
-¹ Chegam nas próximas versões; o nível já define quem vai poder fazer.
+Tudo isso pela central exige o agente do cliente conectado e na versão 0.9.3 ou mais nova; o que é gravado vai para o servidor do cliente, que continua sendo a cópia oficial.
+
+### Tela de TV
+
+Em `https://painel.pulnet.com.br/tv` (ou pelo botão **Modo TV** do painel), os clientes passam um por um, em tela cheia, sem ninguém mexer:
+
+- **Rack de frente:** cada rack aparece inteiro e de frente. Depois a câmera desce por partes, de cima para baixo, com uma legenda de cada equipamento: modelo, IP e se está online (com o tempo de resposta), lento ou fora do ar.
+- **Equipamento fora do ar:** a câmera aproxima de cada um (até 3 por rack) e mostra há quanto tempo está fora e o erro.
+- **Topologia** do cliente.
+- **Ao vivo:** pulsos de luz correm pelos cabos de rede; o cabo de um equipamento fora fica vermelho e parado. No canto aparecem os links de internet com o tempo de resposta.
+- **Faixa de cima:** logo e nome do cliente, se o servidor dele está conectado e "N fora do ar · o primeiro caiu há X min". Cliente com problema fica com destaque vermelho, sem parar o rodízio.
+- **Visão geral:** uma vez por volta, uma tela com um cartão por cliente.
+- **Rodapé:** totais, a lista de clientes, a hora e os **últimos eventos** (equipamento caiu ou voltou) das últimas 24 horas.
+
+**Para montar uma TV:**
+
+1. Em **Usuários**, crie uma conta **Dashboard** para essa TV e escolha os clientes. Use uma conta para cada TV.
+2. Na seção **Tela de TV** da conta, escolha:
+   - o título;
+   - quantos segundos, no mínimo, cada cliente fica na tela;
+   - o que mostrar (rack 3D, topologia, visão geral);
+   - a ordem (alfabética, com alerta primeiro ou manual);
+   - o **modo noturno**: em um horário escolhido, a TV mostra só a visão geral, com a tela escurecida.
+3. No computador da TV, abra o Edge em tela cheia:
+
+   ```powershell
+   msedge --kiosk https://painel.pulnet.com.br/tv --edge-kiosk-type=fullscreen
+   ```
+
+   Entre com a conta da TV e configure o 2FA na primeira vez.
+
+As mudanças feitas na conta chegam à TV em até 15 segundos. A lista de usuários mostra se a TV está conectada ("TV vista há X s"), e o botão **Recarregar TV** recarrega a tela à distância. Se o painel ficar fora do ar, a TV continua mostrando a última tela, com um aviso, e volta sozinha.
+
+Com o mouse sobre a TV aparecem os controles: ◀ ⏸ ▶. No teclado: espaço pausa e as setas trocam de cliente.
 
 ## Onde ficam os dados
 
@@ -163,6 +210,7 @@ Se a máquina já teve o programa, a instalação aproveita os dados que estiver
 | A página não abre de outra máquina | Teste `http://localhost:8080` no próprio servidor. Se lá funcionar, confira se as duas máquinas estão na mesma rede local: o firewall só libera a rede local. |
 | O selo mostra "Servidor sem resposta" | O serviço parou ou o servidor saiu da rede. Veja `C:\ProgramData\PULNET Rack Monitor\logs\pulnet-rack.log`. |
 | Equipamento sempre fora do ar, mas funcionando | Ele provavelmente não responde a ping. Troque o teste para **Porta TCP**. |
+| Teste SNMP com "sem resposta SNMP" | Confira se o SNMP está ativo no equipamento, a community (com community errada ele não responde) e se a porta UDP 161 está liberada para o servidor do agente. Use **Testar agora** na seção Monitoramento. |
 | O e-mail de teste não chega | Leia a mensagem de erro na própria tela de alertas e confira a pasta de spam. No Microsoft 365, o "SMTP autenticado" precisa estar liberado para a caixa; no Gmail, use senha de app. |
 | Esqueci a senha de edição | No servidor, abra o PowerShell como administrador em `C:\Program Files\PULNET Rack Monitor\` e rode `.\pulnet-rack.exe definir-senha`. |
 | A porta 8080 já está em uso | Rode o instalador de novo e escolha outra porta. |
@@ -170,6 +218,9 @@ Se a máquina já teve o programa, a instalação aproveita os dados que estiver
 | `vincular` diz que não é reconhecido | O programa está numa versão anterior à 0.9.2. Atualize antes de vincular. |
 | No painel, o cliente aparece "Agente sem contato" | O servidor do cliente está desligado, sem internet ou com a saída HTTPS (443) bloqueada. Veja `logs\pulnet-rack.log` no servidor do cliente: as linhas que começam com "central:" dizem o motivo. |
 | O painel central não abre | Ele só abre pela LAN ou pela VPN da PULNET; de fora, conecte a VPN antes. |
+| A TV mostra muitos equipamentos "fora do ar" de uma vez | Confira se o computador da TV e o servidor do cliente estão conectados (VPN, internet). Quando o monitoramento não alcança a rede do cliente, tudo aparece como fora. |
+| A TV voltou para a tela de login | O login dura 12 horas, ou a conta foi desativada ou redefinida. Entre de novo: depois do login ela volta sozinha para a tela de TV. |
+| A atualização do painel não voltou | O painel avisa depois de 4 minutos. No servidor, veja `logs\atualizacao-<versão>.log` na pasta de dados do painel e siga o `CENTRAL.md` (seção "Atualizar a central") para voltar à versão anterior. |
 
 ## Desinstalar
 
